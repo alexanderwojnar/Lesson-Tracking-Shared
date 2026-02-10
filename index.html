@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cadet Night Lesson Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="title">
+        <h1>Cadet Night Lesson Tracker</h1>
+        <p class="subtitle">Terms 1–4 · 12 weeks each · Attendance + lesson assignment</p>
+      </div>
+
+      <nav class="tabs" aria-label="Navigation">
+        <button class="tab-btn is-active" type="button" data-tab="night">Night entry</button>
+        <button class="tab-btn" type="button" data-tab="roster">Roster</button>
+        <button class="tab-btn" type="button" data-tab="lessons">Lessons</button>
+        <button class="tab-btn" type="button" data-tab="progress">Progress</button>
+        <button class="tab-btn" type="button" data-tab="backup">Backup</button>
+      </nav>
+
+      <div class="status-bar">
+        <div class="status" id="statusText">Loading…</div>
+        <div class="status small" id="statusMeta"></div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section id="tab-night" class="tab-panel is-active" aria-label="Night entry">
+        <div class="controls">
+          <div class="control">
+            <label for="termSelect">Term</label>
+            <select id="termSelect"></select>
+          </div>
+
+          <div class="control">
+            <label for="weekSelect">Week</label>
+            <select id="weekSelect"></select>
+          </div>
+
+          <div class="control control-buttons">
+            <button type="button" id="prevWeekBtn">◀ Prev</button>
+            <button type="button" id="nextWeekBtn">Next ▶</button>
+          </div>
+
+          <div class="control control-buttons">
+            <button type="button" id="markAllPresentBtn">Mark all present</button>
+          </div>
+
+          <div class="control control-buttons">
+            <button type="button" id="exportNightCsvBtn">Export night CSV</button>
+          </div>
+
+          <div class="control control-inline">
+            <label class="checkbox">
+              <input type="checkbox" id="showInactiveToggle" />
+              Show inactive
+            </label>
+          </div>
+        </div>
+
+        <div id="nightTables" class="tables"></div>
+      </section>
+
+      <section id="tab-roster" class="tab-panel" aria-label="Roster">
+        <div class="panel">
+          <h2>Roster</h2>
+          <p class="hint">
+            Add new intake here. Rank automatically sorts into Recruits, Cadets, or NCOs (LCPL/CPL/SGT/CUO). Cadets can
+            be set to the Basic or Complex list.
+          </p>
+
+          <div class="backup-actions">
+            <button type="button" id="exportRosterCsvBtn">Export roster CSV</button>
+          </div>
+
+          <form id="addCadetForm" class="form-row">
+            <div class="control">
+              <label for="newRank">Rank</label>
+              <select id="newRank">
+                <option value="REC">REC</option>
+                <option value="CDT" selected>CDT</option>
+                <option value="LCPL">LCPL</option>
+                <option value="CPL">CPL</option>
+                <option value="SGT">SGT</option>
+                <option value="CUO">CUO</option>
+                <option value="WO2">WO2</option>
+                <option value="WO1">WO1</option>
+              </select>
+            </div>
+
+            <div class="control grow">
+              <label for="newName">Name</label>
+              <input id="newName" type="text" placeholder="Surname / Name" required />
+            </div>
+
+            <div class="control control-buttons">
+              <label>&nbsp;</label>
+              <button type="submit">Add</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table" id="rosterTable">
+              <thead>
+                <tr>
+                  <th>Active</th>
+                  <th>Rank</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Cadet list</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-lessons" class="tab-panel" aria-label="Lessons">
+        <div class="panel">
+          <h2>Lessons</h2>
+          <p class="hint">
+            Lesson fields also accept free-text (for lessons not in the list). Any new lesson you enter will be added
+            automatically to this list.
+          </p>
+
+          <form id="addLessonForm" class="form-row">
+            <div class="control grow">
+              <label for="newLesson">Add lesson</label>
+              <input id="newLesson" type="text" placeholder="e.g. C1AMIL11" />
+            </div>
+            <div class="control control-buttons">
+              <label>&nbsp;</label>
+              <button type="submit">Add</button>
+            </div>
+          </form>
+
+          <div class="control">
+            <label for="lessonSearch">Search</label>
+            <input id="lessonSearch" type="text" placeholder="Filter lessons…" />
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="lessonsTable">
+              <thead>
+                <tr>
+                  <th>Lesson</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-progress" class="tab-panel" aria-label="Progress">
+        <div class="panel">
+          <h2>Progress</h2>
+          <p class="hint">
+            Shows lesson completion across all saved nights. Green = completed required times, red = not yet. Lessons
+            that require repeats show <span class="muted">×2</span> or <span class="muted">×3</span>.
+          </p>
+
+          <div class="form-row">
+            <div class="control grow">
+              <label for="progressSearch">Search person</label>
+              <input id="progressSearch" type="text" placeholder="Type a name…" />
+            </div>
+
+            <div class="control control-inline">
+              <label class="checkbox">
+                <input type="checkbox" id="progressShowInactiveToggle" checked />
+                Show inactive
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table progress-table" id="progressTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="small muted" id="progressMeta"></div>
+        </div>
+      </section>
+
+      <section id="tab-backup" class="tab-panel" aria-label="Backup">
+        <div class="panel">
+          <h2>Backup</h2>
+          <p class="hint">
+            Data is stored in your browser (localStorage). Export regularly if you want a file backup.
+          </p>
+
+          <div class="backup-actions">
+            <button type="button" id="exportBtn">Export JSON</button>
+
+            <label class="file-btn">
+              Import JSON
+              <input id="importInput" type="file" accept="application/json" />
+            </label>
+
+            <button type="button" class="danger" id="resetBtn">Reset to original list</button>
+          </div>
+
+          <div class="small muted" id="backupInfo"></div>
+        </div>
+      </section>
+    </main>
+
+    <datalist id="lessonsDatalist"></datalist>
+
+    <script src="seed.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
